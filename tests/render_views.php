@@ -315,9 +315,9 @@ class InvoiceExportControllerStub
     }
 }
 $archives = [
-    $archive(4, 'manual', '2026-11', 47, 0, 'Piotr Antos'),
+    $archive(4, 'manual', '2026-11', 47, 0, 'Kari Nordmann'),
     $archive(2, 'scheduled', '2026-10', 52, 1, ''),
-    $archive(3, 'manual', '2026-01-01 – 2026-09-30', 388, 0, 'Piotr Antos'),
+    $archive(3, 'manual', '2026-01-01 – 2026-09-30', 388, 0, 'Kari Nordmann'),
 ];
 
 $settings = [
