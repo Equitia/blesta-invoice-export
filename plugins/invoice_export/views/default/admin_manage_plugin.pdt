@@ -1,0 +1,21 @@
+<?php
+/**
+ * Settings > Plugins > Invoice Export > Manage.
+ *
+ * @var View $this
+ * @var InvoiceExportUi $ui
+ * @var string $url
+ */
+$this->Widget->clear();
+$this->Widget->create($this->_('AdminManagePlugin.boxtitle', true));
+?>
+<div class="<?php echo $ui->paradigm ? '' : 'inner'; ?>">
+    <div class="<?php echo $ui->paradigm ? '' : 'pad'; ?>">
+        <p><?php $this->_('AdminManagePlugin.intro'); ?></p>
+        <a class="btn btn-primary" href="<?php echo $this->Html->safe($url); ?>">
+            <?php echo $ui->icon('export'); ?> <?php $this->_('AdminManagePlugin.open'); ?>
+        </a>
+    </div>
+</div>
+<?php
+$this->Widget->end();

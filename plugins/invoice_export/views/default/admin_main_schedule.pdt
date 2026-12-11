@@ -1,0 +1,167 @@
+<?php
+/**
+ * Schedule tab.
+ *
+ * @var View $this
+ * @var InvoiceExportUi $ui
+ * @var array $settings
+ * @var array|null $next_run
+ * @var stdClass|false $last_scheduled
+ * @var array $health
+ */
+$safe = function ($value) {
+    return $this->Html->safe((string) $value);
+};
+$section = function ($icon, $title) use ($ui, $safe) {
+    $class = 'iex-section-title' . ($ui->paradigm ? ' form-section-header' : '');
+    return '<h6 class="' . $class . '">' . $ui->icon($icon) . ' <span>' . $safe($title) . '</span></h6>';
+};
+$status = function ($ok, $ok_text, $bad_text) use ($ui, $safe) {
+    return '<span class="iex-status ' . ($ok ? 'iex-ok' : 'iex-bad') . '">'
+        . $ui->icon($ok ? 'success' : 'error') . ' ' . $safe($ok ? $ok_text : $bad_text) . '</span>';
+};
+$days = [];
+for ($d = 1; $d <= 28; $d++) {
+    $days[$d] = $d;
+}
+
+echo $message ?? null;
+echo $error ?? null;
+
+$this->Widget->clear();
+$this->Widget->setStyleSheet($this->view_dir . 'css/invoice_export.css?v=' . $plugin_version, ['id' => 'invoice_export_styles']);
+$this->Widget->setLinks($tabs);
+
+$form_attributes = ['id' => 'iex-schedule-form', 'class' => 'iex'];
+if ($ui->paradigm) {
+    $this->Form->create($urls['schedule'], $form_attributes);
+    $this->Widget->create($this->_('AdminMain.boxtitle', true), ['id' => 'invoice_export']);
+} else {
+    $this->Widget->create($this->_('AdminMain.boxtitle', true), ['id' => 'invoice_export']);
+    $this->Form->create($urls['schedule'], $form_attributes);
+    echo '<div class="inner"><div class="pad">';
+}
+?>
+<div class="row iex-layout">
+    <div class="col-lg-7 iex-main">
+        <section class="iex-section">
+            <?php echo $section('schedule', $this->_('AdminMain.schedule.section', true)); ?>
+
+            <div class="form-check iex-switch<?php echo $ui->paradigm ? ' form-switch' : ''; ?> mb-1">
+                <?php
+                $this->Form->fieldCheckbox('schedule_enabled', '1', $settings['schedule_enabled'] === '1', [
+                    'id' => 'iex-schedule-enabled',
+                    'class' => 'form-check-input',
+                    'role' => 'switch',
+                ]);
+                ?>
+                <label class="form-check-label" for="iex-schedule-enabled"><?php $this->_('AdminMain.field.schedule_enabled'); ?></label>
+            </div>
+            <div class="form-text iex-help mb-3"><?php $this->_('AdminMain.help.schedule_enabled'); ?></div>
+
+            <div class="iex-field iex-narrow">
+                <label class="form-label" for="iex-schedule-day"><?php $this->_('AdminMain.field.schedule_day'); ?></label>
+                <?php
+                $this->Form->fieldSelect('schedule_day', $days, (int) $settings['schedule_day'], [
+                    'id' => 'iex-schedule-day',
+                    'class' => $ui->select(),
+                    'aria-describedby' => 'iex-schedule-day-help',
+                ]);
+                ?>
+            </div>
+            <div class="form-text iex-help" id="iex-schedule-day-help"><?php $this->_('AdminMain.help.schedule_day', false, $timezone); ?></div>
+        </section>
+
+        <section class="iex-section iex-section-last">
+            <?php echo $section('clock', $this->_('AdminMain.schedule.section_retention', true)); ?>
+
+            <div class="iex-inline">
+                <div class="iex-field">
+                    <label class="form-label" for="iex-retain-manual"><?php $this->_('AdminMain.field.retain_manual_days'); ?></label>
+                    <div class="iex-unit">
+                        <input type="number" min="0" max="3650" step="1" class="form-control" id="iex-retain-manual"
+                            name="retain_manual_days" value="<?php echo (int) $settings['retain_manual_days']; ?>">
+                        <span><?php $this->_('AdminMain.unit.days'); ?></span>
+                    </div>
+                </div>
+                <div class="iex-field">
+                    <label class="form-label" for="iex-retain-scheduled"><?php $this->_('AdminMain.field.retain_scheduled_months'); ?></label>
+                    <div class="iex-unit">
+                        <input type="number" min="0" max="1200" step="1" class="form-control" id="iex-retain-scheduled"
+                            name="retain_scheduled_months" value="<?php echo (int) $settings['retain_scheduled_months']; ?>">
+                        <span><?php $this->_('AdminMain.unit.months'); ?></span>
+                    </div>
+                </div>
+            </div>
+            <div class="form-text iex-help"><?php $this->_('AdminMain.help.retention'); ?></div>
+        </section>
+    </div>
+
+    <div class="col-lg-5">
+        <aside class="iex-preview-panel">
+            <h6 class="iex-section-title"><?php echo $ui->icon('shield'); ?> <span><?php $this->_('AdminMain.schedule.section_status'); ?></span></h6>
+            <dl class="iex-facts">
+                <dt><?php $this->_('AdminMain.schedule.next'); ?></dt>
+                <dd>
+                    <?php
+                    if (!$next_run) {
+                        echo '<span class="iex-muted">' . $safe($this->_('AdminMain.schedule.off', true)) . '</span>';
+                    } elseif (!empty($next_run['pending'])) {
+                        $this->_('AdminMain.schedule.next_pending', false, $next_run['month']);
+                    } else {
+                        $this->_('AdminMain.schedule.next_value', false, $next_run['month'], $next_run['date']);
+                    }
+                    ?>
+                </dd>
+
+                <dt><?php $this->_('AdminMain.schedule.last'); ?></dt>
+                <dd>
+                    <?php if ($last_scheduled) { ?>
+                    <a href="<?php echo $safe($urls['archives']); ?>"><?php echo $safe($last_scheduled->label); ?></a>
+                    <?php } else { ?>
+                    <span class="iex-muted"><?php $this->_('AdminMain.schedule.last_none'); ?></span>
+                    <?php } ?>
+                </dd>
+
+                <dt><?php $this->_('AdminMain.schedule.cron'); ?></dt>
+                <dd><?php $this->_('AdminMain.schedule.cron_value', false, $cron_time); ?></dd>
+
+                <dt><?php $this->_('AdminMain.schedule.storage'); ?></dt>
+                <dd>
+                    <?php echo $status($health['storage_writable'], $this->_('AdminMain.schedule.storage_ok', true), $this->_('AdminMain.schedule.storage_bad', true)); ?>
+                    <?php if ($health['storage_path'] !== '') { ?>
+                    <code class="iex-path"><?php echo $safe($health['storage_path']); ?></code>
+                    <?php } ?>
+                </dd>
+
+                <dt><?php $this->_('AdminMain.schedule.zip'); ?></dt>
+                <dd><?php echo $status($health['zip'], $this->_('AdminMain.schedule.zip_ok', true), $this->_('AdminMain.schedule.zip_bad', true)); ?></dd>
+
+                <dt><?php $this->_('AdminMain.schedule.cache'); ?></dt>
+                <dd class="iex-muted"><?php echo $safe($health['cache_pdf'] ? $this->_('AdminMain.schedule.cache_on', true) : $this->_('AdminMain.schedule.cache_off', true)); ?></dd>
+
+                <dt><?php $this->_('AdminMain.schedule.version'); ?></dt>
+                <dd class="iex-muted"><?php echo $safe(($health['version'] !== '0' ? $health['version'] : '?') . ' / ' . $plugin_version); ?></dd>
+            </dl>
+        </aside>
+    </div>
+</div>
+<?php
+if ($ui->paradigm) {
+    $this->Widget->footer();
+} else {
+    echo '</div><div class="button_row">';
+}
+?>
+<div class="iex-actions">
+    <button type="submit" class="btn btn-primary"><?php $this->_('AdminMain.submit.save_schedule'); ?></button>
+</div>
+<?php
+if ($ui->paradigm) {
+    $this->Widget->end();
+    $this->Form->end();
+} else {
+    echo '</div></div>';
+    $this->Form->end();
+    $this->Widget->end();
+}

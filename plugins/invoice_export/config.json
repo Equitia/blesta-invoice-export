@@ -1,0 +1,13 @@
+{
+    "version": "1.0.0",
+    "name": "InvoiceExportPlugin.name",
+    "description": "InvoiceExportPlugin.description",
+    "icon": "bi bi-file-earmark-zip",
+    "logo": "views/default/images/logo.svg",
+    "authors": [
+        {
+            "name": "Equitia",
+            "url": "https://equitia.net"
+        }
+    ]
+}

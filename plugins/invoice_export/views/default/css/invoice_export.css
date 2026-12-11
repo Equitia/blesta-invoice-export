@@ -1,0 +1,197 @@
+/*
+ * Invoice Export for Blesta — admin styles.
+ *
+ * Works on Blesta 5 (default theme, Bootstrap 4) and Blesta 6 (Paradigm, Bootstrap 5,
+ * light + dark). Colours come from Paradigm's theme tokens when present, with
+ * Bootstrap 5 tokens and plain values as fallbacks for Blesta 5.
+ */
+.iex {
+    --iex-text: var(--text-primary, var(--bs-body-color, #212529));
+    --iex-muted: var(--text-muted, var(--bs-secondary-color, #6c757d));
+    --iex-border: var(--border-color, var(--bs-border-color, #dee2e6));
+    --iex-subtle: var(--bg-secondary, var(--bs-tertiary-bg, #f6f7f9));
+    --iex-accent: var(--accent-color, var(--bs-primary, #0d6efd));
+    --iex-success: var(--success-color, var(--bs-success, #198754));
+    --iex-warning: var(--warning-color, var(--bs-warning-text-emphasis, #8a6100));
+    --iex-danger: var(--danger-color, var(--bs-danger, #dc3545));
+    --iex-mono: var(--bs-font-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace);
+    --iex-radius: var(--bs-border-radius, .375rem);
+}
+
+/* Layout ------------------------------------------------------------------ */
+.iex .iex-layout { row-gap: 1.25rem; }
+.iex .iex-section { padding-bottom: 1.25rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--iex-border); }
+.iex .iex-section-last { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+.iex .iex-section-title {
+    display: flex; align-items: center; gap: .45rem;
+    margin: 0 0 .85rem; font-size: .8rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .04em; color: var(--iex-muted);
+}
+.iex .iex-section-title i { font-size: 1rem; }
+.iex .iex-inline { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: flex-end; }
+.iex .iex-field { min-width: 10rem; margin-bottom: 0; }
+.iex .iex-field .form-label { display: block; margin-bottom: .3rem; font-weight: 500; }
+.iex .iex-grow { flex: 1 1 16rem; }
+.iex .iex-narrow { max-width: 8rem; }
+.iex .iex-csv-format { max-width: 26rem; }
+.iex .iex-legend { font-size: 1rem; font-weight: 500; margin-bottom: .4rem; float: none; width: auto; padding: 0; }
+.iex .iex-help { margin-top: .35rem; color: var(--iex-muted); }
+.iex .iex-muted { color: var(--iex-muted); }
+.iex .iex-small { font-size: .82rem; }
+.iex .iex-nowrap { white-space: nowrap; }
+.iex .iex-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.iex .iex-mono { font-family: var(--iex-mono); font-size: .9em; }
+.iex .iex-sr {
+    position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.iex [hidden] { display: none !important; }
+
+/* Period presets ---------------------------------------------------------- */
+.iex .iex-presets { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .9rem; }
+.iex .iex-preset.is-active {
+    border-color: var(--iex-accent); color: var(--iex-accent);
+    box-shadow: inset 0 0 0 1px var(--iex-accent);
+}
+.iex .iex-mode { margin-bottom: .75rem; }
+
+/* Statuses ---------------------------------------------------------------- */
+.iex .iex-statuses .form-check-inline { margin-right: 1.1rem; }
+.iex .iex-count { margin-left: .25rem; font-weight: 600; font-size: .72rem; vertical-align: .08em; }
+
+/* Folders & file names ---------------------------------------------------- */
+.iex .iex-folders { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.iex .iex-folders select { width: auto; min-width: 9rem; flex: 0 1 12rem; }
+.iex .iex-then { color: var(--iex-muted); font-size: 1.25rem; line-height: 1; }
+.iex .iex-filename { position: relative; display: flex; align-items: stretch; max-width: 34rem; }
+.iex .iex-filename input { padding-right: 3.2rem; }
+.iex .iex-ext {
+    position: absolute; right: .75rem; top: 50%; transform: translateY(-50%);
+    color: var(--iex-muted); font-family: var(--iex-mono); font-size: .85em; pointer-events: none;
+}
+.iex .iex-tokens { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; }
+.iex .iex-token {
+    font-family: var(--iex-mono); font-size: .78rem; line-height: 1.4;
+    padding: .15rem .5rem; border-radius: 999px; cursor: pointer;
+    color: var(--iex-text); background: var(--iex-subtle); border: 1px solid var(--iex-border);
+    transition: border-color .15s, color .15s;
+}
+.iex .iex-token:hover, .iex .iex-token:focus-visible { border-color: var(--iex-accent); color: var(--iex-accent); outline: none; }
+
+/* Contents ---------------------------------------------------------------- */
+.iex .iex-checks .form-check { margin-bottom: .3rem; }
+
+/* Preview / status panel -------------------------------------------------- */
+.iex .iex-preview-panel {
+    position: sticky; top: 1rem;
+    padding: 1rem 1.1rem; border: 1px solid var(--iex-border); border-radius: var(--iex-radius);
+    background: var(--iex-subtle);
+}
+.iex .iex-preview-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.iex .iex-updating { font-size: .8rem; color: var(--iex-muted); display: inline-flex; align-items: center; gap: .35rem; }
+.iex #iex-preview { transition: opacity .15s; }
+.iex #iex-preview.is-loading { opacity: .55; }
+.iex .iex-summary { margin-bottom: .75rem; }
+.iex .iex-count-big { font-size: 1.6rem; font-weight: 600; line-height: 1.2; color: var(--iex-text); }
+.iex .iex-badges { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: 1rem; }
+.iex .iex-block { margin-top: 1rem; }
+.iex .iex-block-title { font-weight: 600; font-size: .85rem; margin-bottom: .4rem; }
+.iex .iex-block-title .iex-muted { font-weight: 400; }
+.iex .iex-totals { background: transparent; font-size: .88rem; }
+.iex .iex-totals th, .iex .iex-totals td { background: transparent; border-color: var(--iex-border); padding: .3rem .25rem; }
+.iex .iex-totals thead th { font-weight: 500; color: var(--iex-muted); border-top: 0; }
+.iex .iex-due { color: var(--iex-warning); font-weight: 600; }
+.iex .iex-tree {
+    list-style: none; margin: 0; padding: .55rem .7rem;
+    font-family: var(--iex-mono); font-size: .76rem; line-height: 1.65;
+    background: var(--bs-body-bg, #fff); border: 1px solid var(--iex-border); border-radius: var(--iex-radius);
+    overflow: hidden;
+}
+.iex .iex-tree li { padding-left: 1.05rem; position: relative; overflow-wrap: anywhere; }
+.iex .iex-tree .iex-tree-dir { color: var(--iex-muted); }
+.iex .iex-tree li::before { content: "└"; position: absolute; left: .15rem; color: var(--iex-muted); }
+.iex .iex-tree li.iex-tree-root { padding-left: 0; font-weight: 600; }
+.iex .iex-tree li.iex-tree-root::before { content: none; }
+
+/* Notes (theme-neutral alerts) -------------------------------------------- */
+.iex .iex-note {
+    display: flex; gap: .6rem; align-items: flex-start;
+    margin-top: 1rem; padding: .7rem .85rem; border-radius: var(--iex-radius);
+    border: 1px solid var(--iex-border); border-left-width: 4px; font-size: .9rem;
+    background: var(--bs-body-bg, #fff);
+}
+.iex .iex-note > i { margin-top: .15rem; }
+.iex .iex-note-info { border-left-color: var(--iex-accent); }
+.iex .iex-note-info > i { color: var(--iex-accent); }
+.iex .iex-note-success { border-left-color: var(--iex-success); }
+.iex .iex-note-success > i { color: var(--iex-success); }
+.iex .iex-note-danger { border-left-color: var(--iex-danger); }
+.iex .iex-note-danger > i { color: var(--iex-danger); }
+.iex .iex-plain-list { margin: 0; padding: 0; list-style: none; }
+
+/* Empty states ------------------------------------------------------------ */
+.iex .iex-empty { text-align: center; padding: 1.5rem .5rem; }
+.iex .iex-empty-page { padding: 3rem 1rem; }
+.iex .iex-empty-icon { display: block; font-size: 2.6rem; opacity: .3; margin-bottom: .5rem; }
+.iex .iex-empty-title { font-weight: 600; margin-bottom: .25rem; }
+
+/* Actions ----------------------------------------------------------------- */
+.iex-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; }
+.iex-actions .iex-actions-hint { margin: 0 auto 0 0; max-width: 32rem; color: var(--text-muted, #6c757d); }
+
+/* Busy overlay ------------------------------------------------------------ */
+.iex .iex-busy {
+    position: fixed; inset: 0; z-index: 2000;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, .35);
+}
+.iex .iex-busy-box {
+    max-width: 26rem; margin: 1rem; padding: 1.5rem 1.75rem; text-align: center;
+    border-radius: calc(var(--iex-radius) * 2);
+    background: var(--bg-card, var(--bs-body-bg, #fff)); color: var(--iex-text);
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, .25);
+}
+.iex .iex-busy-box p { margin: .85rem 0 0; }
+.iex .iex-busy-spinner { font-size: 1.6rem; color: var(--iex-accent); }
+.iex .iex-busy-spinner.spinner-border { width: 2rem; height: 2rem; font-size: inherit; }
+
+/* Archives ---------------------------------------------------------------- */
+#iex-archives .iex-ready { padding: 1rem 1.25rem 0; }
+#iex-archives .iex-ready .iex-note { margin-top: 0; }
+#iex-archives .iex-ready-link { display: inline-block; margin-top: .35rem; }
+#iex-archives .iex-archive-table { margin-top: 1rem; }
+#iex-archives .iex-archive-table td, #iex-archives .iex-archive-table th { vertical-align: middle; }
+#iex-archives .iex-archive-label { font-weight: 600; margin-bottom: .2rem; }
+#iex-archives .iex-row-new > * { box-shadow: inset 0 0 0 9999px rgba(25, 135, 84, .08); }
+#iex-archives .iex-hash {
+    border: 0; background: none; padding: 0; cursor: pointer;
+    font-family: var(--iex-mono); font-size: .72rem; color: var(--iex-muted);
+}
+#iex-archives .iex-hash:hover, #iex-archives .iex-hash:focus-visible { color: var(--iex-accent); text-decoration: underline; outline: none; }
+#iex-archives .iex-inline-form { display: inline-block; margin: 0 0 0 .25rem; }
+#iex-archives .iex-retention { padding: .75rem 1.25rem 1rem; margin: 0; }
+
+/* Schedule ---------------------------------------------------------------- */
+.iex .iex-unit { display: flex; align-items: center; gap: .5rem; }
+.iex .iex-unit input { max-width: 7rem; }
+.iex .iex-unit span { color: var(--iex-muted); }
+.iex .iex-facts { margin: 0; }
+.iex .iex-facts dt { font-weight: 500; font-size: .82rem; color: var(--iex-muted); margin-top: .7rem; }
+.iex .iex-facts dt:first-child { margin-top: 0; }
+.iex .iex-facts dd { margin: .1rem 0 0; }
+.iex .iex-status { display: inline-flex; align-items: center; gap: .3rem; font-weight: 500; }
+.iex .iex-ok { color: var(--iex-success); }
+.iex .iex-bad { color: var(--iex-danger); }
+.iex .iex-path { display: block; margin-top: .25rem; font-size: .75rem; word-break: break-all; color: var(--iex-muted); }
+
+/* Blesta 5 (default theme) tweaks ----------------------------------------- */
+.inner .iex-layout { margin-top: .25rem; }
+.button_row .iex-actions { padding: .25rem 0; }
+.iex .badge.badge-warning { color: #212529; }
+
+@media (max-width: 991.98px) {
+    .iex .iex-preview-panel { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .iex *, .iex *::before { transition: none !important; }
+}

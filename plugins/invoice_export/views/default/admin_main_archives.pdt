@@ -1,0 +1,161 @@
+<?php
+/**
+ * Archives tab.
+ *
+ * @var View $this
+ * @var InvoiceExportUi $ui
+ * @var array $archives
+ * @var stdClass|null $ready Archive just created (auto-download)
+ * @var DateTimeZone $timezone
+ */
+$safe = function ($value) {
+    return $this->Html->safe((string) $value);
+};
+$local = function ($utc, $format = 'Y-m-d H:i') use ($timezone) {
+    $date = new DateTimeImmutable((string) $utc, new DateTimeZone('UTC'));
+    return $date->setTimezone($timezone)->format($format);
+};
+
+echo $message ?? null;
+echo $error ?? null;
+
+$this->Widget->clear();
+$this->Widget->setStyleSheet($this->view_dir . 'css/invoice_export.css?v=' . $plugin_version, ['id' => 'invoice_export_styles']);
+$this->Widget->setLinks($tabs);
+if ($ui->paradigm) {
+    $this->Widget->setBodyWrapper(false);
+}
+$this->Widget->create($this->_('AdminMain.boxtitle', true), ['id' => 'invoice_export']);
+?>
+<div class="iex<?php echo $ui->paradigm ? '' : ' inner'; ?>" id="iex-archives">
+
+    <?php if ($ready) { ?>
+    <div class="iex-ready" data-autodownload="<?php echo $safe($urls['download'] . (int) $ready->id . '/'); ?>">
+        <div class="iex-note iex-note-success" role="status">
+            <?php echo $ui->icon('success'); ?>
+            <div>
+                <strong><?php $this->_('AdminMain.archives.ready_title'); ?></strong>
+                <div>
+                    <?php $this->_('AdminMain.archives.ready', false, (int) $ready->invoice_count, $ready->size_label); ?>
+                    <?php if ($ready->error_count > 0) { ?>
+                    <br><?php $this->_('AdminMain.archives.ready_errors', false, (int) $ready->error_count); ?>
+                    <?php } ?>
+                </div>
+                <a class="iex-ready-link" href="<?php echo $safe($urls['download'] . (int) $ready->id . '/'); ?>"><?php echo $ui->icon('download'); ?> <?php $this->_('AdminMain.archives.ready_link'); ?></a>
+            </div>
+        </div>
+    </div>
+    <?php } ?>
+
+    <?php if (empty($archives)) { ?>
+    <div class="iex-empty iex-empty-page">
+        <?php echo $ui->icon('archives', 'iex-empty-icon'); ?>
+        <p class="iex-empty-title"><?php $this->_('AdminMain.archives.empty'); ?></p>
+        <p class="iex-muted"><?php $this->_('AdminMain.archives.empty_hint'); ?></p>
+        <a class="btn btn-primary" href="<?php echo $safe($urls['index']); ?>"><?php echo $ui->icon('export'); ?> <?php $this->_('AdminMain.archives.go_export'); ?></a>
+    </div>
+    <?php } else { ?>
+    <div class="table-responsive">
+        <table class="table table-hover iex-archive-table<?php echo $ui->paradigm ? ' mb-0' : ''; ?>">
+            <thead>
+                <tr>
+                    <th scope="col"><?php $this->_('AdminMain.archives.heading.period'); ?></th>
+                    <th scope="col"><?php $this->_('AdminMain.archives.heading.contents'); ?></th>
+                    <th scope="col"><?php $this->_('AdminMain.archives.heading.created'); ?></th>
+                    <th scope="col" class="<?php echo $ui->textEnd(); ?>"><?php $this->_('AdminMain.archives.heading.size'); ?></th>
+                    <th scope="col" class="<?php echo $ui->textEnd(); ?>"><span class="iex-sr"><?php $this->_('AdminMain.archives.heading.options'); ?></span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($archives as $archive) { ?>
+                <tr class="<?php echo $ready && (int) $ready->id === (int) $archive->id ? 'iex-row-new' : ''; ?>">
+                    <td>
+                        <div class="iex-archive-label"><?php echo $ui->icon('export'); ?> <?php echo $safe($archive->label); ?></div>
+                        <span class="<?php echo $safe($ui->badge($archive->type === 'scheduled' ? 'info' : 'secondary')); ?>"><?php $this->_('InvoiceExportPlugin.type.' . ($archive->type === 'scheduled' ? 'scheduled' : 'manual')); ?></span>
+                    </td>
+                    <td>
+                        <div><?php echo (int) $archive->invoice_count; ?></div>
+                        <?php if (!empty($archive->summary['categories'])) { ?>
+                        <div class="iex-muted iex-small">
+                            <?php
+                            $parts = [];
+                            foreach ($archive->summary['categories'] as $category => $n) {
+                                if ($n > 0) {
+                                    $parts[] = ($category_labels[$category] ?? $category) . ' ' . (int) $n;
+                                }
+                            }
+                            echo $safe(implode(' · ', $parts));
+                            ?>
+                        </div>
+                        <?php } ?>
+                        <?php if ($archive->error_count > 0) { ?>
+                        <span class="<?php echo $safe($ui->badge('warning')); ?>" title="<?php echo $safe($this->_('AdminMain.archives.errors_title', true)); ?>"><?php echo $ui->icon('warning'); ?> <?php $this->_('AdminMain.archives.errors', false, (int) $archive->error_count); ?></span>
+                        <?php } ?>
+                    </td>
+                    <td>
+                        <div><?php echo $safe($local($archive->date_added)); ?></div>
+                        <div class="iex-muted iex-small">
+                            <?php
+                            if ($archive->type === 'scheduled') {
+                                $this->_('AdminMain.archives.by_schedule');
+                            } elseif ($archive->staff_name !== '') {
+                                $this->_('AdminMain.archives.by', false, $archive->staff_name);
+                            }
+                            ?>
+                        </div>
+                    </td>
+                    <td class="<?php echo $ui->textEnd(); ?>">
+                        <div class="iex-num"><?php echo $safe($archive->size_label); ?></div>
+                        <?php if ($archive->sha256 !== '') { ?>
+                        <button type="button" class="iex-hash" data-copy="<?php echo $safe($archive->sha256); ?>"
+                            data-copied="<?php echo $safe($this->_('AdminMain.archives.copied', true)); ?>"
+                            title="<?php echo $safe($this->_('AdminMain.archives.checksum', true)); ?>">sha256 <?php echo $safe(substr($archive->sha256, 0, 10)); ?>…</button>
+                        <?php } ?>
+                    </td>
+                    <td class="<?php echo $ui->textEnd(); ?> iex-nowrap">
+                        <?php if ($archive->available) { ?>
+                        <a class="btn btn-sm btn-primary" href="<?php echo $safe($urls['download'] . (int) $archive->id . '/'); ?>">
+                            <?php echo $ui->icon('download'); ?> <?php $this->_('AdminMain.archives.download'); ?>
+                        </a>
+                        <?php } else { ?>
+                        <span class="<?php echo $safe($ui->badge('danger')); ?>"><?php $this->_('AdminMain.archives.missing'); ?></span>
+                        <?php } ?>
+                        <?php
+                        $this->Form->create($urls['delete'], ['class' => 'iex-inline-form']);
+                        $this->Form->fieldHidden('id', (int) $archive->id);
+                        ?>
+                        <button type="submit" class="<?php echo $safe($ui->btnSecondary('btn-sm iex-delete')); ?>"
+                            data-iex-confirm="<?php echo $safe($this->_('AdminMain.archives.confirm_delete', true)); ?>"
+                            title="<?php echo $safe($this->_('AdminMain.archives.delete', true)); ?>"
+                            aria-label="<?php echo $safe($this->_('AdminMain.archives.delete', true) . ' ' . $archive->label); ?>">
+                            <?php echo $ui->icon('delete'); ?>
+                        </button>
+                        <?php $this->Form->end(); ?>
+                    </td>
+                </tr>
+                <?php } ?>
+            </tbody>
+        </table>
+    </div>
+    <?php } ?>
+
+    <p class="iex-retention iex-muted iex-small">
+        <?php echo $ui->icon('clock'); ?>
+        <?php
+        if ((int) $settings['retain_manual_days'] > 0) {
+            $this->_('AdminMain.archives.retention_manual_days', false, (int) $settings['retain_manual_days']);
+        } else {
+            $this->_('AdminMain.archives.retention_manual_keep');
+        }
+        echo ' ';
+        if ((int) $settings['retain_scheduled_months'] > 0) {
+            $this->_('AdminMain.archives.retention_scheduled_months', false, (int) $settings['retain_scheduled_months']);
+        } else {
+            $this->_('AdminMain.archives.retention_scheduled_keep');
+        }
+        ?>
+        <a href="<?php echo $safe($urls['schedule']); ?>"><?php $this->_('AdminMain.archives.retention_change'); ?></a>
+    </p>
+</div>
+<?php $this->Widget->end(); ?>
+<script src="<?php echo $this->view_dir; ?>js/invoice_export.js?v=<?php echo $safe($plugin_version); ?>"></script>

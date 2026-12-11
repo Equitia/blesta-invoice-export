@@ -1,0 +1,38 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: zip, mbstring
+          coverage: none
+
+      - name: Test
+        run: |
+          php tests/run.php
+          php tests/render_views.php
+
+      - name: Check tag matches config.json version
+        run: |
+          version=$(php -r 'echo json_decode(file_get_contents("plugins/invoice_export/config.json"), true)["version"];')
+          test "v${version}" = "${GITHUB_REF_NAME}" || { echo "Tag ${GITHUB_REF_NAME} != config.json v${version}"; exit 1; }
+
+      - name: Build
+        run: bin/build.sh
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" dist/*.zip --title "${GITHUB_REF_NAME}" --generate-notes

@@ -1,0 +1,291 @@
+<?php
+/**
+ * Export tab.
+ *
+ * @var View $this
+ * @var InvoiceExportUi $ui
+ * @var array $options Normalised export options
+ */
+$safe = function ($value) {
+    return $this->Html->safe((string) $value);
+};
+$section = function ($icon, $title) use ($ui, $safe) {
+    $class = 'iex-section-title' . ($ui->paradigm ? ' form-section-header' : '');
+    return '<h6 class="' . $class . '">' . $ui->icon($icon) . ' <span>' . $safe($title) . '</span></h6>';
+};
+list($month_year, $month_month) = array_map('intval', explode('-', $options['month'] . '-0'));
+
+echo $message ?? null;
+echo $error ?? null;
+
+$this->Widget->clear();
+$this->Widget->setStyleSheet($this->view_dir . 'css/invoice_export.css?v=' . $plugin_version, ['id' => 'invoice_export_styles']);
+$this->Widget->setLinks($tabs);
+
+$form_attributes = [
+    'id' => 'iex-export-form',
+    'class' => 'iex',
+    'data-preview-url' => $urls['preview'],
+    'novalidate' => 'novalidate',
+];
+if ($ui->paradigm) {
+    $this->Form->create($urls['index'], $form_attributes);
+    $this->Widget->create($this->_('AdminMain.boxtitle', true), ['id' => 'invoice_export']);
+} else {
+    $this->Widget->create($this->_('AdminMain.boxtitle', true), ['id' => 'invoice_export']);
+    $this->Form->create($urls['index'], $form_attributes);
+    echo '<div class="inner"><div class="pad">';
+}
+?>
+<div class="row iex-layout">
+    <div class="col-lg-8 iex-main">
+
+        <?php // ---------------------------------------------------------------- Period ?>
+        <section class="iex-section" aria-labelledby="iex-h-period">
+            <?php echo $section('calendar', $this->_('AdminMain.section.period', true)); ?>
+
+            <div class="iex-presets" role="group" aria-label="<?php $this->_('AdminMain.section.period'); ?>">
+                <?php foreach ($presets as $key => $range) { ?>
+                <button type="button" class="<?php echo $safe($ui->btnSecondary('btn-sm iex-preset')); ?>"
+                    data-from="<?php echo $safe($range[0]); ?>" data-to="<?php echo $safe($range[1]); ?>">
+                    <?php $this->_('AdminMain.preset.' . $key); ?>
+                </button>
+                <?php } ?>
+            </div>
+
+            <div class="mb-3 iex-mode">
+                <?php foreach (['month', 'range'] as $mode) { ?>
+                <div class="form-check form-check-inline">
+                    <?php
+                    $this->Form->fieldRadio('period_mode', $mode, $options['period_mode'] === $mode, [
+                        'id' => 'iex-mode-' . $mode,
+                        'class' => 'form-check-input',
+                    ]);
+                    ?>
+                    <label class="form-check-label" for="iex-mode-<?php echo $mode; ?>"><?php $this->_('AdminMain.field.period_mode.' . $mode); ?></label>
+                </div>
+                <?php } ?>
+            </div>
+
+            <div class="iex-period" data-mode="month"<?php echo $options['period_mode'] === 'month' ? '' : ' hidden'; ?>>
+                <div class="iex-inline">
+                    <div class="iex-field">
+                        <label class="form-label" for="iex-month"><?php $this->_('AdminMain.field.month'); ?></label>
+                        <?php
+                        $this->Form->fieldSelect('month_month', $months, $month_month, [
+                            'id' => 'iex-month',
+                            'class' => $ui->select(),
+                        ]);
+                        ?>
+                    </div>
+                    <div class="iex-field">
+                        <label class="form-label" for="iex-year"><?php $this->_('AdminMain.field.year'); ?></label>
+                        <?php
+                        $this->Form->fieldSelect('month_year', $years, $month_year, [
+                            'id' => 'iex-year',
+                            'class' => $ui->select(),
+                        ]);
+                        ?>
+                    </div>
+                </div>
+            </div>
+
+            <div class="iex-period" data-mode="range"<?php echo $options['period_mode'] === 'range' ? '' : ' hidden'; ?>>
+                <div class="iex-inline">
+                    <div class="iex-field">
+                        <label class="form-label" for="iex-from"><?php $this->_('AdminMain.field.date_from'); ?></label>
+                        <input type="date" class="form-control" id="iex-from" name="date_from" value="<?php echo $safe($options['date_from']); ?>">
+                    </div>
+                    <div class="iex-field">
+                        <label class="form-label" for="iex-to"><?php $this->_('AdminMain.field.date_to'); ?></label>
+                        <input type="date" class="form-control" id="iex-to" name="date_to" value="<?php echo $safe($options['date_to']); ?>">
+                    </div>
+                </div>
+            </div>
+            <div class="form-text iex-help"><?php $this->_('AdminMain.help.timezone', false, $timezone); ?></div>
+        </section>
+
+        <?php // ---------------------------------------------------------------- Invoices ?>
+        <section class="iex-section">
+            <?php echo $section('filter', $this->_('AdminMain.section.invoices', true)); ?>
+
+            <div class="iex-inline">
+                <div class="iex-field iex-grow">
+                    <label class="form-label" for="iex-basis"><?php $this->_('AdminMain.field.date_basis'); ?></label>
+                    <select class="<?php echo $safe($ui->select()); ?>" id="iex-basis" name="date_basis" aria-describedby="iex-basis-help">
+                        <?php foreach ($basis_labels as $basis => $label) { ?>
+                        <option value="<?php echo $safe($basis); ?>"
+                            data-help="<?php echo $safe($this->_('AdminMain.help.date_basis.' . $basis, true)); ?>"
+                            <?php echo $options['date_basis'] === $basis ? 'selected' : ''; ?>><?php echo $safe($label); ?></option>
+                        <?php } ?>
+                    </select>
+                </div>
+                <div class="iex-field">
+                    <label class="form-label" for="iex-currency"><?php $this->_('AdminMain.field.currency'); ?></label>
+                    <?php
+                    $currency_options = ['' => $this->_('AdminMain.option.currency_all', true)];
+                    foreach ($currencies as $code) {
+                        $currency_options[$code] = $code;
+                    }
+                    if ($options['currency'] !== '' && !isset($currency_options[$options['currency']])) {
+                        $currency_options[$options['currency']] = $options['currency'];
+                    }
+                    $this->Form->fieldSelect('currency', $currency_options, $options['currency'], [
+                        'id' => 'iex-currency',
+                        'class' => $ui->select(),
+                    ]);
+                    ?>
+                </div>
+            </div>
+            <div class="form-text iex-help" id="iex-basis-help"><?php $this->_('AdminMain.help.date_basis.' . $options['date_basis']); ?></div>
+
+            <fieldset class="mt-3">
+                <legend class="form-label iex-legend"><?php $this->_('AdminMain.field.statuses'); ?></legend>
+                <div class="iex-statuses">
+                    <?php foreach ($category_labels as $category => $label) { ?>
+                    <div class="form-check form-check-inline">
+                        <?php
+                        $this->Form->fieldCheckbox('statuses[]', $category, in_array($category, $options['statuses'], true), [
+                            'id' => 'iex-status-' . $category,
+                            'class' => 'form-check-input',
+                        ]);
+                        ?>
+                        <label class="form-check-label" for="iex-status-<?php echo $category; ?>">
+                            <?php echo $safe($label); ?>
+                            <span class="<?php echo $safe($ui->badge($ui->categoryVariant($category))); ?> iex-count" data-category="<?php echo $category; ?>" hidden></span>
+                        </label>
+                    </div>
+                    <?php } ?>
+                </div>
+                <div class="form-text iex-help"><?php $this->_('AdminMain.help.statuses'); ?></div>
+            </fieldset>
+        </section>
+
+        <?php // ---------------------------------------------------------------- Layout ?>
+        <section class="iex-section">
+            <?php echo $section('folder', $this->_('AdminMain.section.layout', true)); ?>
+
+            <fieldset class="mb-3">
+                <legend class="form-label iex-legend"><?php $this->_('AdminMain.field.folders'); ?></legend>
+                <div class="iex-folders">
+                    <?php for ($level = 0; $level < InvoiceExportOptions::MAX_FOLDER_LEVELS; $level++) { ?>
+                    <?php if ($level > 0) { ?><span class="iex-then" aria-hidden="true">&rsaquo;</span><?php } ?>
+                    <?php
+                    $this->Form->fieldSelect('folders[]', $folder_labels, $options['folders'][$level], [
+                        'id' => 'iex-folder-' . $level,
+                        'class' => $ui->select('iex-folder'),
+                        'aria-label' => $this->_('AdminMain.field.folder_level', true, $level + 1),
+                    ]);
+                    ?>
+                    <?php } ?>
+                </div>
+            </fieldset>
+
+            <div class="mb-1">
+                <label class="form-label" for="iex-filename"><?php $this->_('AdminMain.field.filename'); ?></label>
+                <div class="iex-filename">
+                    <input type="text" class="form-control iex-mono" id="iex-filename" name="filename"
+                        value="<?php echo $safe($options['filename']); ?>" spellcheck="false" autocomplete="off"
+                        aria-describedby="iex-filename-help">
+                    <span class="iex-ext" aria-hidden="true">.pdf</span>
+                </div>
+            </div>
+            <div class="iex-tokens" aria-label="<?php $this->_('AdminMain.field.filename'); ?>">
+                <?php foreach ($tokens as $token) { ?>
+                <button type="button" class="iex-token" data-token="{<?php echo $token; ?>}"
+                    title="<?php echo $safe($this->_('AdminMain.token.' . $token, true)); ?>">{<?php echo $token; ?>}</button>
+                <?php } ?>
+            </div>
+            <div class="form-text iex-help" id="iex-filename-help"><?php $this->_('AdminMain.help.filename'); ?></div>
+        </section>
+
+        <?php // ---------------------------------------------------------------- Contents ?>
+        <section class="iex-section iex-section-last">
+            <?php echo $section('contents', $this->_('AdminMain.section.contents', true)); ?>
+
+            <div class="iex-checks">
+                <?php foreach (['include_pdf', 'include_csv', 'include_lines', 'include_checksums'] as $field) { ?>
+                <div class="form-check">
+                    <?php
+                    $this->Form->fieldCheckbox($field, '1', !empty($options[$field]), [
+                        'id' => 'iex-' . $field,
+                        'class' => 'form-check-input',
+                    ]);
+                    ?>
+                    <label class="form-check-label" for="iex-<?php echo $field; ?>"><?php $this->_('AdminMain.field.' . $field); ?></label>
+                </div>
+                <?php } ?>
+                <div class="form-check mt-2">
+                    <?php
+                    $this->Form->fieldCheckbox('prefer_cache', '1', !empty($options['prefer_cache']), [
+                        'id' => 'iex-prefer_cache',
+                        'class' => 'form-check-input',
+                        'aria-describedby' => 'iex-cache-help',
+                    ]);
+                    ?>
+                    <label class="form-check-label" for="iex-prefer_cache"><?php $this->_('AdminMain.field.prefer_cache'); ?></label>
+                    <div class="form-text iex-help" id="iex-cache-help"><?php $this->_('AdminMain.help.prefer_cache'); ?></div>
+                </div>
+            </div>
+
+            <div class="iex-field iex-csv-format mt-3">
+                <label class="form-label" for="iex-csv-format"><?php $this->_('AdminMain.field.csv_format'); ?></label>
+                <?php
+                $this->Form->fieldSelect('csv_format', [
+                    'standard' => $this->_('AdminMain.option.csv_standard', true),
+                    'excel_eu' => $this->_('AdminMain.option.csv_excel_eu', true),
+                ], $options['csv_format'], [
+                    'id' => 'iex-csv-format',
+                    'class' => $ui->select(),
+                ]);
+                ?>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-lg-4">
+        <aside class="iex-preview-panel" aria-labelledby="iex-preview-title">
+            <div class="iex-preview-head">
+                <h6 class="iex-section-title" id="iex-preview-title"><?php echo $ui->icon('export'); ?> <span><?php $this->_('AdminMain.preview.title'); ?></span></h6>
+                <span class="iex-updating" hidden><?php echo $ui->icon('spinner'); ?> <?php $this->_('AdminMain.preview.updating'); ?></span>
+            </div>
+            <div id="iex-preview" aria-live="polite" data-error="<?php echo $safe($this->_('AdminMain.preview.error', true)); ?>">
+                <?php echo $preview_html; ?>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<div class="iex-busy" hidden>
+    <div class="iex-busy-box" role="status">
+        <?php echo $ui->icon('spinner', 'iex-busy-spinner'); ?>
+        <p><?php $this->_('AdminMain.text.building'); ?></p>
+    </div>
+</div>
+<?php
+if ($ui->paradigm) {
+    $this->Widget->footer();
+} else {
+    echo '</div><div class="button_row">';
+}
+?>
+<div class="iex-actions">
+    <span class="iex-actions-hint form-text"><?php $this->_('AdminMain.help.save_defaults'); ?></span>
+    <button type="submit" name="do" value="save_defaults" class="<?php echo $safe($ui->btnSecondary()); ?>">
+        <?php echo $ui->icon('save'); ?> <?php $this->_('AdminMain.submit.save_defaults'); ?>
+    </button>
+    <button type="submit" name="do" value="export" class="btn btn-primary iex-submit">
+        <?php echo $ui->icon('download'); ?> <?php $this->_('AdminMain.submit.export'); ?>
+    </button>
+</div>
+<?php
+if ($ui->paradigm) {
+    $this->Widget->end();
+    $this->Form->end();
+} else {
+    echo '</div></div>';
+    $this->Form->end();
+    $this->Widget->end();
+}
+?>
+<script src="<?php echo $this->view_dir; ?>js/invoice_export.js?v=<?php echo $safe($plugin_version); ?>"></script>
