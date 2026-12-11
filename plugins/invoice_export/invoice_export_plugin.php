@@ -6,7 +6,7 @@ require_once dirname(__FILE__) . DIRECTORY_SEPARATOR . 'lib' . DIRECTORY_SEPARAT
  *
  * Supports Blesta 5.x (default admin theme) and Blesta 6.x (Paradigm admin theme).
  *
- * @link https://github.com/Equitia/blesta-plugin-invoice-export
+ * @link https://github.com/Equitia/blesta-invoice-export
  * @license MIT
  */
 class InvoiceExportPlugin extends Plugin

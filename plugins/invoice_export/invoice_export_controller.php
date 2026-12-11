@@ -11,10 +11,12 @@ class InvoiceExportController extends AppController
 
     public function preAction()
     {
+        // The dispatcher points both view and structure at the plugin folder; keep Blesta's own
+        // admin layout (same as the stock CMS/Download Manager plugins on 5.13 and 6.0)
+        $this->structure->setDefaultView(APPDIR);
         parent::preAction();
 
         // Render this plugin's views from plugins/invoice_export/views/default/
-        $this->view->setDefaultView('plugins' . DS . 'invoice_export' . DS);
         $this->view->view = 'default';
 
         Language::loadLang('invoice_export_plugin', null, PLUGINDIR . 'invoice_export' . DS . 'language' . DS);
