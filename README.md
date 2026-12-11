@@ -3,7 +3,8 @@
 Export your Blesta invoices for a month, quarter or any date range to a single ZIP, with the PDFs sorted into
 folders and CSV ledgers your accountant can import. Exports can also run monthly on their own.
 
-Works with **Blesta 5.x** and **Blesta 6.x**.
+**Tested on Blesta 5.x.** Blesta 6.x is supported in the code but has not been tested on a live install yet.
+If you try it on Blesta 6, please [open an issue](https://github.com/Equitia/blesta-invoice-export/issues) with what you see.
 
 ## Features
 
@@ -39,6 +40,7 @@ invoices-2026-11/
 
 | | Blesta 5.x | Blesta 6.x |
 |---|---|---|
+| Status | Tested | Not tested yet |
 | PHP | 7.2 or later (whatever your Blesta 5 runs) | 8.2 or later |
 | PHP extensions | `zip` | `zip` |
 | Admin theme | `default` | `paradigm` (light and dark) |

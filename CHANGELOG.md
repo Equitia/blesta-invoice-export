@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-11
+
+### Changed
+- README and changelog now say Blesta 5.x is tested and Blesta 6.x is not tested on a live install yet.
+- Test fixtures use a placeholder staff name.
+
 ## [1.0.1] - 2026-12-11
 
 ### Fixed
@@ -23,4 +29,4 @@ All notable changes to this project are documented here. The format follows
 - Archives: every export is stored on the server and can be downloaded again; retention rules for manual and scheduled exports.
 - Scheduled monthly archive of the previous month on a chosen day, using the saved export defaults.
 - Uses Blesta's cached (as-issued) invoice PDFs when the invoice cache stores PDFs.
-- Blesta 5 (default admin theme) and Blesta 6 (Paradigm, light and dark mode) support.
+- Blesta 5 (default admin theme) support. Blesta 6 (Paradigm, light and dark mode) support is written but not yet tested.
