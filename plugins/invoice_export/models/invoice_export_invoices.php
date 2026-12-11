@@ -4,7 +4,8 @@ require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'lib' . DIRECTORY_SEPARATO
 /**
  * Finds invoices for an export and produces their documents.
  *
- * Read-only: nothing here changes invoices, delivery records or caches.
+ * Nothing here changes invoices or delivery records. Rendering goes through Blesta's own
+ * builder, which fills the invoice cache (when enabled) exactly like an admin download does.
  */
 class InvoiceExportInvoices extends AppModel
 {
@@ -226,7 +227,9 @@ class InvoiceExportInvoices extends AppModel
      *     document as issued. Only when $prefer_cache is true.
      *  2. Render with the company's configured invoice template (same code path as the
      *     admin "download invoice" button, minus the HTTP output).
-     *  3. Web requests only: capture the output of InvoiceDelivery::downloadInvoices().
+     *
+     * There is deliberately no fallback to InvoiceDelivery::downloadInvoices(): it ends in the
+     * template's download(), which calls exit (checked in Blesta 5.13.13 and 6.0.6).
      *
      * @param stdClass $row Invoice row (id, client_id)
      * @param bool $prefer_cache
@@ -249,15 +252,6 @@ class InvoiceExportInvoices extends AppModel
 
         try {
             $data = $this->renderWithTemplate($row->id);
-            if ($data !== null) {
-                return $this->result($data, 'render');
-            }
-        } catch (Throwable $e) {
-            $errors[] = $e->getMessage();
-        }
-
-        try {
-            $data = $this->renderWithDownload($row->id);
             if ($data !== null) {
                 return $this->result($data, 'render');
             }
@@ -295,8 +289,9 @@ class InvoiceExportInvoices extends AppModel
 
     /**
      * Render through InvoiceDelivery's own document builder and fetch() the bytes.
-     * Those builder methods are not public, hence reflection; any mismatch in a
-     * future Blesta version throws and we fall through to the next strategy.
+     * Those builder methods are private (same signatures in 5.13.13 and 6.0.6), hence
+     * reflection; a mismatch in a future Blesta version throws and the invoice is listed
+     * in errors.txt instead of failing the export.
      */
     private function renderWithTemplate($invoice_id)
     {
@@ -307,7 +302,10 @@ class InvoiceExportInvoices extends AppModel
 
         $call = function ($method, array $args) use ($delivery) {
             $reflection = new ReflectionMethod($delivery, $method);
-            $reflection->setAccessible(true);
+            if (PHP_VERSION_ID < 80100) {
+                // No-op since PHP 8.1 and deprecated in 8.5
+                $reflection->setAccessible(true);
+            }
             return $reflection->invokeArgs($delivery, $args);
         };
 
@@ -322,42 +320,19 @@ class InvoiceExportInvoices extends AppModel
 
         $document = $call('buildInvoices', [$invoices, true, null]);
         if (!is_object($document) || !method_exists($document, 'fetch')) {
+            // buildDocument() catches template errors and stores them on the component
+            $messages = [];
+            foreach ((array) $delivery->errors() as $field) {
+                $messages = array_merge($messages, array_values((array) $field));
+            }
+            if ($messages) {
+                throw new RuntimeException(implode('; ', $messages));
+            }
             return null;
         }
 
         $data = $document->fetch();
         return is_string($data) && $data !== '' ? $data : null;
-    }
-
-    /**
-     * Last resort for web requests: run the public download method and capture its output.
-     * Never used from cron (CLI), where the PDF library refuses to "send" a download.
-     */
-    private function renderWithDownload($invoice_id)
-    {
-        if (PHP_SAPI === 'cli' || headers_sent()) {
-            return null;
-        }
-
-        $delivery = $this->delivery();
-        $level = ob_get_level();
-        ob_start();
-        try {
-            $delivery->downloadInvoices([(int) $invoice_id]);
-        } finally {
-            $data = (string) ob_get_contents();
-            while (ob_get_level() > $level) {
-                ob_end_clean();
-            }
-            foreach ([
-                'Content-Type', 'Content-Disposition', 'Content-Length', 'Content-Transfer-Encoding',
-                'Content-Description', 'Cache-Control', 'Pragma', 'Expires', 'Last-Modified', 'Accept-Ranges'
-            ] as $header) {
-                header_remove($header);
-            }
-        }
-
-        return $data !== '' ? $data : null;
     }
 
     private function result($data, $source)

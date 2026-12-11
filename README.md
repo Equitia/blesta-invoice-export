@@ -49,7 +49,7 @@ invoices-2026-11/
 
 ## Installation
 
-1. Download `invoice_export-x.y.z.zip` from [Releases](https://github.com/Equitia/blesta-plugin-invoice-export/releases),
+1. Download `invoice_export-x.y.z.zip` from [Releases](https://github.com/Equitia/blesta-invoice-export/releases),
    or copy `plugins/invoice_export/` from this repository.
 2. Upload the `invoice_export` folder to your Blesta installation's `plugins/` directory, so you have
    `plugins/invoice_export/invoice_export_plugin.php`.
@@ -104,10 +104,8 @@ For each invoice, the plugin tries these in order:
    This is the document exactly as it was issued.
 2. **Your invoice template.** The PDF is generated with the company's configured invoice template, through the same
    code Blesta uses for its own invoice downloads.
-3. **Download capture.** As a last resort, and only in the browser (never from cron), the output of Blesta's own
-   download is captured.
 
-If none of these produce a document, the invoice is still listed in the CSVs and is named in `errors.txt`.
+If neither produces a document, the invoice is still listed in the CSVs and is named in `errors.txt`.
 
 ## Security notes
 
