@@ -1,0 +1,117 @@
+<?php
+/**
+ * Preview panel (rendered on page load and returned by the AJAX preview endpoint).
+ *
+ * @var View $this
+ * @var InvoiceExportUi $ui
+ * @var array $preview Result of InvoiceExportExporter::preview()
+ * @var array $options
+ */
+$safe = function ($value) {
+    return $this->Html->safe((string) $value);
+};
+
+if (empty($preview['ok'])) {
+    ?>
+    <div class="iex-note iex-note-danger" role="alert">
+        <?php echo $ui->icon('warning'); ?>
+        <ul class="iex-plain-list">
+            <?php foreach ((array) ($preview['errors'] ?? []) as $messages) { ?>
+                <?php foreach ((array) $messages as $message) { ?>
+                <li><?php echo $safe($message); ?></li>
+                <?php } ?>
+            <?php } ?>
+        </ul>
+    </div>
+    <?php
+    return;
+}
+
+$count = (int) $preview['count'];
+$period_line = $this->_(
+    'AdminMain.preview.period',
+    true,
+    $preview['period']['start'],
+    $preview['period']['end'],
+    function_exists('mb_strtolower') ? mb_strtolower($basis_labels[$options['date_basis']]) : strtolower($basis_labels[$options['date_basis']])
+);
+?>
+<div hidden data-iex-categories="<?php echo $safe(json_encode((object) $preview['categories'])); ?>"></div>
+<div class="iex-summary">
+    <div class="iex-count-big"><?php echo $count === 1 ? $this->_('AdminMain.preview.count_one', true) : $this->_('AdminMain.preview.count', true, number_format($count, 0, '', ' ')); ?></div>
+    <div class="iex-muted"><?php echo $safe($period_line); ?></div>
+</div>
+
+<?php if ($count === 0) { ?>
+<div class="iex-empty">
+    <?php echo $ui->icon('empty', 'iex-empty-icon'); ?>
+    <p class="iex-empty-title"><?php $this->_('AdminMain.preview.none'); ?></p>
+    <p class="iex-muted"><?php $this->_('AdminMain.preview.none_hint'); ?></p>
+</div>
+<?php
+    return;
+}
+?>
+
+<div class="iex-badges">
+    <?php foreach ($preview['categories'] as $category => $n) { ?>
+        <?php if ($n > 0) { ?>
+        <span class="<?php echo $safe($ui->badge($ui->categoryVariant($category))); ?>"><?php echo $safe(($category_labels[$category] ?? $category) . ' ' . $n); ?></span>
+        <?php } ?>
+    <?php } ?>
+</div>
+
+<?php if (!empty($preview['currencies'])) { ?>
+<div class="iex-block">
+    <div class="iex-block-title"><?php $this->_('AdminMain.preview.totals'); ?> <span class="iex-muted">· <?php $this->_('AdminMain.preview.totals_note'); ?></span></div>
+    <div class="table-responsive">
+        <table class="table table-sm iex-totals mb-0">
+            <thead>
+                <tr>
+                    <th scope="col"><?php $this->_('AdminMain.preview.heading.currency'); ?></th>
+                    <th scope="col" class="<?php echo $ui->textEnd(); ?>"><?php $this->_('AdminMain.preview.heading.total'); ?></th>
+                    <th scope="col" class="<?php echo $ui->textEnd(); ?>"><?php $this->_('AdminMain.preview.heading.due'); ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($preview['currencies'] as $totals) { ?>
+                <tr>
+                    <th scope="row"><?php echo $safe($totals['currency']); ?> <span class="iex-muted">×<?php echo (int) $totals['count']; ?></span></th>
+                    <td class="<?php echo $ui->textEnd(); ?> iex-num" title="<?php echo $safe($this->_('AdminMain.preview.heading.paid', true) . ': ' . $totals['paid']); ?>"><?php echo $safe($totals['total']); ?></td>
+                    <td class="<?php echo $ui->textEnd(); ?> iex-num<?php echo $totals['due_raw'] > 0 ? ' iex-due' : ''; ?>"><?php echo $safe($totals['due']); ?></td>
+                </tr>
+                <?php } ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+<?php } ?>
+
+<div class="iex-block">
+    <div class="iex-block-title"><?php $this->_('AdminMain.preview.structure'); ?></div>
+    <ul class="iex-tree">
+        <li class="iex-tree-root"><?php echo $ui->icon('folder'); ?> <?php echo $safe($preview['root']); ?>/</li>
+        <?php if ($options['include_pdf']) { ?>
+            <?php foreach ($preview['samples'] as $path) { ?>
+            <?php $slash = strrpos($path, '/'); ?>
+            <li><?php if ($slash !== false) { ?><span class="iex-tree-dir"><?php echo $safe(substr($path, 0, $slash + 1)); ?></span><?php } ?><?php echo $safe($slash !== false ? substr($path, $slash + 1) : $path); ?></li>
+            <?php } ?>
+            <?php if ($count > count($preview['samples'])) { ?>
+            <li class="iex-muted"><?php $this->_('AdminMain.preview.more', false, number_format($count - count($preview['samples']), 0, '', ' ')); ?></li>
+            <?php } ?>
+        <?php } else { ?>
+            <li class="iex-muted"><?php $this->_('AdminMain.preview.no_pdfs'); ?></li>
+        <?php } ?>
+        <?php if ($options['include_csv']) { ?><li>invoices.csv</li><?php } ?>
+        <?php if ($options['include_lines']) { ?><li>line_items.csv</li><?php } ?>
+        <li>README.txt</li>
+        <?php if ($options['include_checksums']) { ?><li>SHA256SUMS</li><?php } ?>
+    </ul>
+</div>
+
+<?php if (!empty($preview['large'])) { ?>
+<div class="iex-note iex-note-info">
+    <?php echo $ui->icon('clock'); ?>
+    <span><?php $this->_('AdminMain.preview.large', false, number_format($count, 0, '', ' ')); ?></span>
+</div>
+<?php } ?>
