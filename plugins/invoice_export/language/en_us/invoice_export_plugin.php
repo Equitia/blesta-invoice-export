@@ -101,4 +101,4 @@ $lang['InvoiceExportPlugin.readme.file_invoices'] = 'invoices.csv    One row per
 $lang['InvoiceExportPlugin.readme.file_lines'] = 'line_items.csv  One row per invoice line.';
 $lang['InvoiceExportPlugin.readme.file_checksums'] = 'SHA256SUMS      SHA-256 of every file. Verify inside this folder with: sha256sum -c SHA256SUMS';
 $lang['InvoiceExportPlugin.readme.file_errors'] = 'errors.txt      Invoices whose PDF could not be produced (%1$s).';
-$lang['InvoiceExportPlugin.readme.footer'] = 'Created with Invoice Export for Blesta %1$s — https://github.com/Equitia/blesta-plugin-invoice-export';
+$lang['InvoiceExportPlugin.readme.footer'] = 'Created with Invoice Export for Blesta %1$s — https://github.com/Equitia/blesta-invoice-export';

@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-11
+
+### Fixed
+- Admin pages now use Blesta's own page layout. The plugin left the layout path pointing at its own folder, which
+  has no layout file.
+- Removed the "download capture" fallback for invoice PDFs. Blesta's download ends the request (`exit`), which would
+  have stopped an export partway through. When the invoice template fails, its error is now named in `errors.txt`.
+
 ## [1.0.0] - 2026-12-11
 
 ### Added
